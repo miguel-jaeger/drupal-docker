@@ -1,27 +1,27 @@
-services:
+ # --- DRUPAL (Puerto 8200) ---
   drupal:
-    container_name: drupal
+    container_name: drupal-app
     image: drupal:latest
     restart: unless-stopped
     ports:
-      - "8100:80"
+      - "8200:80"
     volumes:
-      - ./drupal/modules:/var/www/html/modules
-      - ./drupal/profiles:/var/www/html/profiles
-      - ./drupal/themes:/var/www/html/themes
-      - ./drupal/sites:/var/www/html/sites
+      - drupal_data:/var/www/html
+    depends_on:
+      - db-drupal
 
-  db:
-    container_name: db-wp
+  db-drupal:
+    container_name: db-drupal
     image: mariadb:latest
     restart: unless-stopped
     volumes:
-      - ./db:/var/lib/mysql
+      - ./db-drupal:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
 
   phpmyadmin:
     container_name: pma-wp
