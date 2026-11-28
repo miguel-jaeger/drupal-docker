@@ -1,4 +1,30 @@
 services:
+  # --- WORDPRESS (Puerto 8100) ---
+  wordpress:
+    container_name: wp
+    image: wordpress:latest
+    restart: unless-stopped
+    ports:
+      - "8100:80"
+    volumes:
+      - ./wordpress:/var/www/html
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: ${MYSQL_USER}
+      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD}
+
+  db:
+    container_name: db-wp
+    image: mariadb:latest
+    restart: unless-stopped
+    volumes:
+      - ./db:/var/lib/mysql 
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+
   # --- DRUPAL (Puerto 8200) ---
   drupal:
     container_name: drupal-app
@@ -23,18 +49,19 @@ services:
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
 
+  # --- PHPMYADMIN (Puerto 8080) ---
   phpmyadmin:
-    container_name: pma-drupal
+    container_name: pma-wp
     image: phpmyadmin:latest
     restart: unless-stopped
     ports:
       - "8080:80"
     depends_on:
+      - db
       - db-drupal
     environment:
-      PMA_HOST: db-drupal
-      PMA_USER: ${MYSQL_USER}
-      PMA_PASSWORD: ${MYSQL_PASSWORD}
+      PMA_HOSTS: db,db-drupal
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
 
 volumes:
   drupal_data:
