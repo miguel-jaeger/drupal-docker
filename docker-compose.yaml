@@ -1,4 +1,5 @@
- # --- DRUPAL (Puerto 8200) ---
+services:
+  # --- DRUPAL (Puerto 8200) ---
   drupal:
     container_name: drupal-app
     image: drupal:latest
@@ -22,16 +23,18 @@
       MYSQL_USER: ${MYSQL_USER}
       MYSQL_PASSWORD: ${MYSQL_PASSWORD}
 
-
   phpmyadmin:
-    container_name: pma-wp
+    container_name: pma-drupal
     image: phpmyadmin:latest
     restart: unless-stopped
     ports:
       - "8080:80"
     depends_on:
-      - db
+      - db-drupal
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      PMA_HOST: db-drupal
       PMA_USER: ${MYSQL_USER}
       PMA_PASSWORD: ${MYSQL_PASSWORD}
+
+volumes:
+  drupal_data:
